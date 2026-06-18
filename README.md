@@ -1,109 +1,424 @@
-# SehatSathi AI (صحت ساتھی) 💊🤖
+# 🩺 SehatSathi AI
 
-SehatSathi AI is a polished, competition-ready, high-fidelity MVP mobile application designed as an AI-powered health companion for Pakistani families, students, and elderly users. It helps users understand health symptoms, analyze medical lab reports, manage medicine reminder alarms, and dispatch emergency SOS alerts.
+<p align="center">
+  <b>Your AI-Powered Health Companion</b>
+</p>
 
-The application is written in **TypeScript** (fully type-safe) and styled using **NativeWind v4** (Tailwind CSS for React Native) to provide a premium, modern startup-level aesthetic.
+<p align="center">
+  A smart mobile healthcare assistant designed to make health information simple, accessible, and available for everyone.
+</p>
 
----
 
-## 🌟 Core Features
+## 📱 Overview
 
-### 1. Bilingual Support (Urdu / English Toggle) 🇵🇰
-*   A global localization hook enables toggling the entire interface between English and Urdu.
-*   Translates card headers, navigation tabs, buttons, labels, and AI chatbot clinical advice on the fly.
-*   Includes beautiful localized touches like "Assalam-o-Alaikum" greetings in Urdu mode.
+**SehatSathi AI** is a mobile health companion application built with **React Native** that helps users understand health information, manage medicines, analyze medical reports, and access emergency support.
 
-### 2. User Authentication & Profile
-*   Firebase Authentication handles login and registrations.
-*   User profiles (Name, Age, Blood Group, Emergency Contact) are stored inside Firestore.
-*   **Soft-Fail Fallback:** If no Firebase config is present, the app automatically runs in a local sandbox mode using `AsyncStorage` to persist accounts and profiles.
+The application is designed especially for everyday users who may struggle with:
 
-### 3. AI Health Chatbot
-*   Empathetic clinical advisor that answers health queries, describes symptoms, and lists precautions.
-*   Uses a direct lightweight REST call to the **Google Gemini 1.5 Flash API**.
-*   **Intelligent Local Simulator:** If no Gemini API key is configured, an offline keyword-matching engine parses queries (e.g. "headache", "sar dard", "fever", "bukhar") and replies with detailed medical insights in English or Urdu.
-*   Includes a prominent medical liability disclaimer banner.
+- Understanding medical reports
+- Remembering medicines
+- Finding basic health guidance
+- Managing family health information
+- Accessing emergency assistance
 
-### 4. Medical Report Scanner (OCR + AI Analysis)
-*   Integrates `expo-image-picker` to let users upload or capture clinical lab reports.
-*   Simulates text extraction (OCR) and runs clinical parameter analysis.
-*   Returns key markers (e.g. Hemoglobin, Vitamin D, Cholesterol) with color-coded status pills (Low / Normal / High) and physician-curated dietary/exercise recommendations.
-*   Cycles through multiple health profiles (Anemic, Vitamin D deficient, Cardiovascular) for rich testing dynamics.
-
-### 5. Medicine Reminder Alarms
-*   Enables scheduling daily repeating reminder alerts for medications (Name, Dosage, and Time).
-*   Registers alarm notifications using `expo-notifications`.
-*   Supports full creation, rendering, and removal/cancellation flows. Reminders persist in storage.
-
-### 6. Emergency SOS Dispatcher
-*   Prominent pulsing red SOS button.
-*   Queries `expo-location` to resolve real-time GPS coordinates (latitudes/longitudes).
-*   Automatically configures and prepares an SMS preset with a direct Google Maps link to the current coordinates, targeted directly to the user's saved Emergency Contact.
+The goal of SehatSathi AI is to bridge the gap between technology and healthcare by providing a simple, user-friendly digital health assistant.
 
 ---
 
-## 🛠️ Technology Stack
-*   **Framework:** React Native (Expo SDK 56)
-*   **Language:** TypeScript (Strict type safety, 0 compiler errors)
-*   **Styling:** NativeWind v4 (Tailwind CSS), Expo Linear Gradient
-*   **Animations:** React Native Reanimated (layout transitions & fades), Animated API
-*   **Navigation:** React Navigation (Native Stack)
-*   **Icons:** Lucide React Native
+# ✨ Features
+
+## 🤖 AI Health Assistant
+
+Users can chat with an AI-powered health assistant.
+
+Features:
+
+- Ask health-related questions
+- Get easy-to-understand explanations
+- Supports general health guidance
+- Chat-style conversation interface
+
+
+Example:
+
+```
+
+User:
+I have headache and weakness
+
+AI:
+Possible causes can include dehydration,
+stress, or lack of sleep.
+
+If symptoms become severe,
+consult a healthcare professional.
+
+```
+
+> Note: SehatSathi AI provides general information and does not replace professional medical advice.
+
 
 ---
 
-## 📁 Project Structure
-```text
+# 📄 Medical Report Scanner
+
+Users can upload medical reports and receive simplified analysis.
+
+Features:
+
+- Upload report images
+- Extract health information
+- Generate readable summaries
+- Highlight important values
+
+
+Example:
+
+```
+
+Hemoglobin:
+Low
+
+Vitamin D:
+Low
+
+Recommendation:
+Consult a healthcare professional.
+
+```
+
+
+---
+
+# 💊 Medicine Reminder
+
+A medicine management system to help users stay consistent.
+
+Features:
+
+- Add medicines
+- Set dosage information
+- Schedule reminders
+- Track daily medicines
+
+
+Example:
+
+```
+
+Medicine:
+Vitamin D
+
+Time:
+8:00 PM
+
+Status:
+Pending
+
+```
+
+
+---
+
+# 🚨 Emergency SOS
+
+Quick emergency assistance feature.
+
+Features:
+
+- One-tap emergency button
+- Location access
+- Emergency contact support
+- SMS assistance
+
+
+Designed for situations where users need immediate help.
+
+
+---
+
+# 👨‍👩‍👦 Family Health Profiles
+
+Users can manage health information for family members.
+
+Store:
+
+- Name
+- Age
+- Blood group
+- Emergency contact
+
+
+Useful for families managing elderly or children's health.
+
+
+---
+
+# 🌐 Language Support
+
+Supports:
+
+- English
+- Urdu
+
+
+Designed to make healthcare technology more accessible for Pakistani users.
+
+
+---
+
+# 🛠️ Tech Stack
+
+## Frontend
+
+- React Native
+- Expo
+- TypeScript
+- React Navigation
+- NativeWind (Tailwind CSS)
+- React Native Reanimated
+
+
+## Backend
+
+Firebase:
+
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Storage
+
+
+## AI Integration
+
+AI-powered assistant integration using API-based architecture.
+
+
+## Device Features
+
+Expo libraries:
+
+- Expo Notifications
+- Expo Location
+- Expo Image Picker
+- Expo SMS
+
+
+---
+
+# 🏗️ Project Architecture
+
+
+```
+
+SehatSathiAI/
+
 src/
-├── components/          # Reusable UI elements (Button, Card, Input, Loading)
-├── context/             # App-wide states (AuthContext, LanguageContext)
-├── navigation/          # Navigation flows (AuthStack, AppStack, AppNavigator)
-├── screens/             # UI screens (Splash, Login, Register, Dashboard, Chat, etc.)
-├── services/            # API & Native services (firebase, aiService, ocrService, notificationService)
-├── types/               # TypeScript interfaces (index.ts)
-global.css               # Tailwind directives
-tailwind.config.js       # NativeWind Tailwind configuration
-metro.config.js          # NativeWind Metro bundler preset
-babel.config.js          # NativeWind and Reanimated compiler plugins
-App.tsx                  # Root bootstrapping file
+
+├── components/
+│   ├── Button.tsx
+│   ├── Card.tsx
+│   ├── Input.tsx
+│   └── Loader.tsx
+
+├── screens/
+
+│   ├── HomeScreen.tsx
+│   ├── ChatScreen.tsx
+│   ├── ReportScreen.tsx
+│   ├── MedicineScreen.tsx
+│   ├── ProfileScreen.tsx
+│   └── EmergencyScreen.tsx
+
+├── services/
+
+│   ├── firebase.ts
+│   ├── aiService.ts
+│   └── notificationService.ts
+
+├── navigation/
+
+│   └── AppNavigator.tsx
+
+├── hooks/
+
+├── utils/
+
+└── types/
+
+App.tsx
+
+````
+
+
+---
+
+# 🚀 Getting Started
+
+## Requirements
+
+Install:
+
+- Node.js
+- npm
+- Expo CLI
+- Android Studio / Expo Go
+
+
+Check Node:
+
+```bash
+node -v
+````
+
+Check npm:
+
+```bash
+npm -v
 ```
 
 ---
 
-## 🚀 Getting Started
+# Installation
 
-### 1. Install Dependencies
-Clone the repository and install packages:
+Clone repository:
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+Move into project:
+
+```bash
+cd SehatSathiAI
+```
+
+Install dependencies:
+
 ```bash
 npm install
 ```
 
-### 2. Set Up Environment Variables (Optional)
-To run with live production cloud integrations, create an `.env` file in the root of the project:
-```env
-# Firebase Credentials
-EXPO_PUBLIC_FIREBASE_API_KEY="YOUR_API_KEY"
-EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN="YOUR_PROJECT.firebaseapp.com"
-EXPO_PUBLIC_FIREBASE_PROJECT_ID="YOUR_PROJECT"
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET="YOUR_PROJECT.appspot.com"
-EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="YOUR_MESSAGING_SENDER_ID"
-EXPO_PUBLIC_FIREBASE_APP_ID="YOUR_APP_ID"
+---
 
-# Gemini AI Key
-EXPO_PUBLIC_GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+# Environment Setup
+
+Create a `.env` file:
+
+```
+EXPO_PUBLIC_FIREBASE_API_KEY=
+
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=
+
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=
+
+EXPO_PUBLIC_AI_API_KEY=
 ```
 
-> [!NOTE]
-> **No API Keys? No Problem!**
-> If you do not create an `.env` file, the app detects the empty keys, launches a custom mock service layer, and works **100% locally**. The login, database, profile save, report scanner, and AI chatbot will all be fully interactive and functional.
+Add your Firebase credentials.
 
-### 3. Run the Development Server
-Launch Metro:
+---
+
+# Run Application
+
+Start Expo:
+
 ```bash
 npx expo start
 ```
 
-Press:
-*   `a` to run on an Android Emulator (requires Android Studio).
-*   `i` to run on an iOS Simulator (requires macOS and Xcode).
-*   Use the **Expo Go** app on your physical iOS or Android device by scanning the QR code in your terminal.
+Run Android:
+
+```bash
+npm run android
+```
+
+Run iOS:
+
+```bash
+npm run ios
+```
+
+---
+
+# 🔥 Firebase Setup
+
+1. Create Firebase project
+
+2. Enable:
+
+```
+Authentication
+Firestore Database
+Storage
+```
+
+3. Add Android/iOS app
+
+4. Add configuration keys
+
+5. Restart application
+
+---
+
+# 🎨 Design Philosophy
+
+SehatSathi AI follows:
+
+* Minimal UI
+* Healthcare-focused design
+* Accessibility-first approach
+* Simple navigation
+* Modern mobile experience
+
+The interface is designed for users with different levels of technical experience.
+
+---
+
+# 🎯 Future Improvements
+
+Planned features:
+
+* Real OCR medical report extraction
+* Doctor consultation system
+* AI voice assistant
+* Health tracking dashboard
+* Wearable device integration
+* Nearby hospital finder
+* Appointment booking
+* AI-powered symptom tracking
+
+---
+
+# 🏆 Project Motivation
+
+Healthcare information should be simple and accessible.
+
+Many people struggle with understanding medical information because of:
+
+* Complex medical terminology
+* Limited healthcare awareness
+* Lack of digital assistance
+
+SehatSathi AI aims to use technology to make healthcare easier for everyone.
+
+---
+
+# 👨‍💻 Developer
+
+Built with ❤️ using React Native.
+
+Project Type:
+
+Mobile Application Competition Project
+
+---
+
+# ⚠️ Disclaimer
+
+This application is not a replacement for professional medical consultation.
+
+Always consult a qualified healthcare professional for medical decisions.
+
+```
+
+
