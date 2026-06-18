@@ -405,11 +405,8 @@ SehatSathi AI aims to use technology to make healthcare easier for everyone.
 
 # 👨‍💻 Developer
 
-Built with ❤️ using React Native.
+Muhammad Shahbaz
 
-Project Type:
-
-Mobile Application Competition Project
 
 ---
 
