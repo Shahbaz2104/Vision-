@@ -1,0 +1,23 @@
+import React from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from './src/context/AuthContext';
+import { LanguageProvider } from './src/context/LanguageContext';
+import { AppNavigator } from './src/navigation/AppNavigator';
+
+// Import global styles (essential for NativeWind Tailwind)
+// @ts-ignore
+import './global.css';
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <AppNavigator />
+          <StatusBar style="dark" />
+        </AuthProvider>
+      </LanguageProvider>
+    </SafeAreaProvider>
+  );
+}
