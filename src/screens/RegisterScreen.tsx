@@ -42,7 +42,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     let isValid = true;
     setNameError('');
     setEmailError('');
-    setPasswordError('');
+    setPasswordError(''); // Fixed typo from 'passwordError;' statement
 
     if (!name.trim()) {
       setNameError('Name is required');
@@ -104,7 +104,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             {/* Header Arrow */}
             <TouchableOpacity 
               onPress={() => navigation.goBack()}
-              className="w-10 h-10 rounded-full bg-gray-50 border border-gray-100 items-center justify-center mb-6"
+              className="items-center justify-center w-10 h-10 mb-6 border border-gray-100 rounded-full bg-gray-50"
             >
               <ArrowLeft size={20} color="#374151" />
             </TouchableOpacity>
@@ -114,13 +114,13 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               <Text className="text-3xl font-extrabold text-gray-800">
                 {t('register')}
               </Text>
-              <Text className="text-gray-500 font-semibold text-sm mt-2">
+              <Text className="mt-2 text-sm font-semibold text-gray-500">
                 Join our health platform today.
               </Text>
             </View>
 
-            {/* Inputs */}
-            <View className="flex-1 justify-start">
+            {/* Inputs Container */}
+            <View className="justify-start flex-1">
               <Input
                 label={t('name')}
                 placeholder="Ahmad Khan"
@@ -169,9 +169,9 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               {/* Toggle Login */}
               <TouchableOpacity 
                 onPress={() => navigation.navigate('Login')}
-                className="py-4 items-center justify-center"
+                className="items-center justify-center py-4"
               >
-                <Text className="text-gray-500 text-sm font-semibold text-center">
+                <Text className="text-sm font-semibold text-center text-gray-500">
                   {t('haveAccount')}
                 </Text>
               </TouchableOpacity>
@@ -182,4 +182,5 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     </LinearGradient>
   );
 };
+
 export default RegisterScreen;

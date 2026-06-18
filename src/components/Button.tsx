@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { 
   Text, 
   TouchableOpacity, 
@@ -29,7 +29,8 @@ export const Button: React.FC<ButtonProps> = ({
   icon,
   className = '',
 }) => {
-  const scaleValue = new Animated.Value(1);
+  // 💡 FIX: Wrapped in useRef so it doesn't crash the layout thread during re-renders
+  const scaleValue = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
     Animated.spring(scaleValue, {
@@ -73,7 +74,7 @@ export const Button: React.FC<ButtonProps> = ({
     if (variant === 'primary') return ['#22c55e', '#15803d'];
     if (variant === 'secondary') return ['#0ea5e9', '#0369a1'];
     if (variant === 'danger') return ['#ef4444', '#b91c1c'];
-    return ['#ffffff', '#ffffff']; // fallback
+    return ['#ffffff', '#ffffff'];
   };
 
   return (
@@ -105,3 +106,5 @@ export const Button: React.FC<ButtonProps> = ({
     </Animated.View>
   );
 };
+
+export default Button;

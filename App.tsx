@@ -1,16 +1,16 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native'; 
 import { AuthProvider } from './src/context/AuthContext';
 import { LanguageProvider } from './src/context/LanguageContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
 
-// Import global styles (essential for NativeWind Tailwind)
+// Import global styles
 // @ts-ignore
 import './global.css';
 
-// Suppress Reanimated strict-mode warnings (value read/write during render)
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
   strict: false,
@@ -18,13 +18,16 @@ configureReanimatedLogger({
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <LanguageProvider>
-        <AuthProvider>
-          <AppNavigator />
-          <StatusBar style="dark" />
-        </AuthProvider>
-      </LanguageProvider>
-    </SafeAreaProvider>
+    // 💡 NavigationContainer must live at the absolute top boundary to survive layout window shifts
+    <NavigationContainer>
+      <SafeAreaProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <AppNavigator />
+            <StatusBar style="dark" />
+          </AuthProvider>
+        </LanguageProvider>
+      </SafeAreaProvider>
+    </NavigationContainer>
   );
 }
