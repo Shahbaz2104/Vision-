@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   View, 
   Text, 
-  SafeAreaView, 
   FlatList, 
   TextInput, 
   TouchableOpacity, 
@@ -11,6 +10,7 @@ import {
   ActivityIndicator,
   Alert
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../context/AuthContext';
@@ -21,6 +21,7 @@ import { collection, addDoc, getDocs, query, orderBy } from 'firebase/firestore'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatMessage } from '../types';
 import { ArrowLeft, Send, AlertCircle } from 'lucide-react-native';
+import { shadowMd } from '../utils/shadows';
 
 type ChatScreenNavigationProp = NativeStackNavigationProp<AppStackParamList, 'Chat'>;
 
@@ -234,9 +235,17 @@ export const ChatScreen: React.FC<Props> = ({ navigation }) => {
           <TouchableOpacity
             onPress={handleSend}
             disabled={!inputText.trim() || sending}
-            className={`w-12 h-12 rounded-full items-center justify-center shadow-md ${
-              inputText.trim() && !sending ? 'bg-primary-600' : 'bg-gray-200'
-            }`}
+            style={[
+              shadowMd,
+              {
+                width: 48,
+                height: 48,
+                borderRadius: 24,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: inputText.trim() && !sending ? '#16a34a' : '#e5e7eb',
+              },
+            ]}
           >
             <Send size={18} color="#ffffff" />
           </TouchableOpacity>

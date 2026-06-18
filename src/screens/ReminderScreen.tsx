@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { 
   View, 
   Text, 
-  SafeAreaView, 
   ScrollView, 
   TouchableOpacity, 
   Alert, 
   FlatList, 
   Modal 
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../context/AuthContext';

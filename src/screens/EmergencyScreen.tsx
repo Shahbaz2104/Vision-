@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { 
   View, 
   Text, 
-  SafeAreaView, 
   TouchableOpacity, 
   Alert, 
   ActivityIndicator,
   Animated
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { shadow2xlRed } from '../utils/shadows';
 import { AppStackParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -169,7 +170,19 @@ export const EmergencyScreen: React.FC<Props> = ({ navigation }) => {
               onPress={handleSosPress}
               disabled={sosTriggered}
               activeOpacity={0.85}
-              className="w-48 h-48 rounded-full bg-red-500 border-[10px] border-red-200 items-center justify-center shadow-2xl shadow-red-500/50"
+              style={[
+                shadow2xlRed,
+                {
+                  width: 192,
+                  height: 192,
+                  borderRadius: 96,
+                  backgroundColor: '#ef4444',
+                  borderWidth: 10,
+                  borderColor: '#fecaca',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+              ]}
             >
               <Text className="text-white text-3xl font-black uppercase tracking-widest">
                 SOS

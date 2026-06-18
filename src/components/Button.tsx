@@ -8,6 +8,7 @@ import {
   Animated 
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { shadowMd } from '../utils/shadows';
 
 interface ButtonProps {
   title: string;
@@ -83,9 +84,8 @@ export const Button: React.FC<ButtonProps> = ({
         onPressOut={handlePressOut}
         disabled={isButtonDisabled}
         activeOpacity={0.8}
-        className={`w-full rounded-2xl overflow-hidden shadow-md ${
-          isButtonDisabled ? 'opacity-60' : ''
-        } ${className}`}
+        style={[shadowMd, isButtonDisabled ? { opacity: 0.6 } : undefined]}
+        className={`w-full rounded-2xl overflow-hidden ${className}`}
       >
         {variant === 'outline' ? (
           <View className="w-full py-4 border-2 border-primary-600 rounded-2xl bg-white items-center justify-center">

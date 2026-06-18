@@ -36,13 +36,11 @@ const AppStack = createNativeStackNavigator<AppStackParamList>();
 export const AppNavigator: React.FC = () => {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return <Loading message="Authenticating..." />;
-  }
-
   return (
     <NavigationContainer>
-      {user ? (
+      {loading ? (
+        <Loading message="Authenticating..." />
+      ) : user ? (
         <AppStack.Navigator
           screenOptions={{
             headerShown: false,

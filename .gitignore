@@ -2,14 +2,18 @@
 
 # dependencies
 node_modules/
+.pnpm-store/
 
-# Expo
+# Expo & EAS Build
 .expo/
+.eas/
 dist/
 web-build/
 expo-env.d.ts
 
-# Native
+# Native Development (Prebuild targets)
+/ios/
+/android/
 .kotlin/
 *.orig.*
 *.jks
@@ -21,21 +25,28 @@ expo-env.d.ts
 # Metro
 .metro-health-check*
 
-# debug
+# AI Agent Context / Local States
+.claude/
+
+# IDEs and Editors
+.vscode/
+.idea/
+
+# debug & Logs
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+*.log
 
-# macOS
+# System Files
 .DS_Store
+Thumbs.db
 *.pem
 
 # local env files
+.env
 .env*.local
+*.env.json
 
 # typescript
 *.tsbuildinfo
-
-# generated native folders
-/ios
-/android

@@ -1,17 +1,39 @@
-import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-// Set up default behavior when a notification is received while the app is foregrounded
-try {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    } as any),
-  });
-} catch (e) {
-  console.warn('Notifications handler could not be set up: ', e);
+const isExpoGo = Constants.appOwnership === 'expo';
+
+type NotificationsModule = typeof import('expo-notifications');
+let notificationsModule: NotificationsModule | null = null;
+let handlerConfigured = false;
+
+async function getNotifications(): Promise<NotificationsModule | null> {
+  if (Platform.OS === 'web' || isExpoGo) {
+    return null;
+  }
+
+  if (!notificationsModule) {
+    notificationsModule = await import('expo-notifications');
+
+    if (!handlerConfigured) {
+      try {
+        notificationsModule.setNotificationHandler({
+          handleNotification: async () => ({
+            shouldShowAlert: true,
+            shouldPlaySound: true,
+            shouldSetBadge: false,
+            shouldShowBanner: true,
+            shouldShowList: true,
+          }),
+        });
+        handlerConfigured = true;
+      } catch (error) {
+        console.warn('Notifications handler could not be set up:', error);
+      }
+    }
+  }
+
+  return notificationsModule;
 }
 
 /**
@@ -19,16 +41,20 @@ try {
  * Returns true if granted.
  */
 export const requestNotificationPermissions = async (): Promise<boolean> => {
-  if (Platform.OS === 'web') return false;
+  if (Platform.OS === 'web' || isExpoGo) return false;
+
   try {
+    const Notifications = await getNotifications();
+    if (!Notifications) return false;
+
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
-    
+
     if (existingStatus !== 'granted') {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
-    
+
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
         name: 'default',
@@ -47,11 +73,6 @@ export const requestNotificationPermissions = async (): Promise<boolean> => {
 
 /**
  * Schedules a daily notification reminder for a specific medicine at a given time.
- * @param id Unique ID for the medicine
- * @param name Name of the medicine
- * @param dosage Quantity or dosage info
- * @param time Time string in "HH:MM" format
- * @returns The scheduled notification identifier string, or null if failed
  */
 export const scheduleMedicineReminder = async (
   id: string,
@@ -59,8 +80,12 @@ export const scheduleMedicineReminder = async (
   dosage: string,
   time: string
 ): Promise<string | null> => {
-  if (Platform.OS === 'web') return `mock-notification-id-${id}`;
+  if (Platform.OS === 'web' || isExpoGo) return `mock-notification-id-${id}`;
+
   try {
+    const Notifications = await getNotifications();
+    if (!Notifications) return `mock-notification-id-${id}`;
+
     const hasPermission = await requestNotificationPermissions();
     if (!hasPermission) {
       console.log('Notification permission not granted. Medicine added to list but reminder alert is disabled.');
@@ -75,7 +100,6 @@ export const scheduleMedicineReminder = async (
       throw new Error(`Invalid time format received: ${time}`);
     }
 
-    // Schedule notification daily at the specified hour & minute
     const trigger = {
       hour,
       minute,
@@ -102,14 +126,17 @@ export const scheduleMedicineReminder = async (
 
 /**
  * Cancels a scheduled notification reminder.
- * @param notificationId ID of the scheduled notification to cancel
  */
 export const cancelMedicineReminder = async (notificationId: string): Promise<void> => {
-  if (Platform.OS === 'web') return;
+  if (Platform.OS === 'web' || isExpoGo) return;
   if (!notificationId || notificationId.startsWith('mock') || notificationId.startsWith('no-permission') || notificationId.startsWith('error')) {
     return;
   }
+
   try {
+    const Notifications = await getNotifications();
+    if (!Notifications) return;
+
     await Notifications.cancelScheduledNotificationAsync(notificationId);
     console.log(`Cancelled scheduled notification ID: ${notificationId}`);
   } catch (error) {
