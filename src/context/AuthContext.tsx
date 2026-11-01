@@ -21,24 +21,24 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const MOCK_USER_KEY = 'sehatsathi_mock_user';
+const MOCK_USERS_KEY = 'sehatsathi_mock_registered_users';
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Auth State Listener
   useEffect(() => {
     if (!isMockFirebase && auth) {
       const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
         try {
           if (firebaseUser) {
-            // Fetch profile from Firestore
             const docRef = doc(db, 'users', firebaseUser.uid);
             const docSnap = await getDoc(docRef);
 
             if (docSnap.exists()) {
               setUser(docSnap.data() as UserProfile);
             } else {
-              // Fallback profile if Firestore is empty
               const fallbackProfile: UserProfile = {
                 uid: firebaseUser.uid,
                 email: firebaseUser.email || '',
@@ -50,8 +50,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           } else {
             setUser(null);
           }
-        } catch (error) {
-          console.error('Error fetching user profile:', error);
+        } catch {
           setUser(null);
         } finally {
           setLoading(false);
@@ -59,15 +58,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       return unsubscribe;
     } else {
-      // Mock mode initialization - check AsyncStorage
       const loadMockUser = async () => {
         try {
-          const storedUser = await AsyncStorage.getItem('sehatsathi_mock_user');
+          const storedUser = await AsyncStorage.getItem(MOCK_USER_KEY);
           if (storedUser) {
             setUser(JSON.parse(storedUser));
           }
-        } catch (err) {
-          console.error('Failed to load mock user from AsyncStorage:', err);
         } finally {
           setLoading(false);
         }
@@ -76,37 +72,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  // Sign In Flow
   const signIn = async (email: string, password: string) => {
     setLoading(true);
     try {
       if (!isMockFirebase && auth) {
         await signInWithEmailAndPassword(auth, email, password);
       } else {
-        // Mock SignIn
-        const storedUsersStr = await AsyncStorage.getItem('sehatsathi_mock_registered_users');
+        const storedUsersStr = await AsyncStorage.getItem(MOCK_USERS_KEY);
         const registeredUsers: Record<string, { password: string; profile: UserProfile }> = 
           storedUsersStr ? JSON.parse(storedUsersStr) : {};
 
         const userKey = email.toLowerCase().trim();
         if (registeredUsers[userKey] && registeredUsers[userKey].password === password) {
           const profile = registeredUsers[userKey].profile;
-          await AsyncStorage.setItem('sehatsathi_mock_user', JSON.stringify(profile));
+          await AsyncStorage.setItem(MOCK_USER_KEY, JSON.stringify(profile));
           setUser(profile);
-        } else if (email === 'user@sehatsathi.com' && password === 'password123') {
-          // Default pre-configured mock user
-          const defaultProfile: UserProfile = {
-            uid: 'mock-uid-123',
-            email: 'user@sehatsathi.com',
-            displayName: 'Ahmad Khan',
-            age: '45',
-            bloodGroup: 'B+',
-            emergencyContact: '+923001234567',
-          };
-          await AsyncStorage.setItem('sehatsathi_mock_user', JSON.stringify(defaultProfile));
-          setUser(defaultProfile);
         } else {
-          throw new Error('Invalid email or password. Use email: user@sehatsathi.com, password: password123');
+          throw new Error('Invalid email or password');
         }
       }
     } finally {
@@ -114,7 +96,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Register Flow
   const register = async (email: string, password: string, name: string) => {
     setLoading(true);
     try {
@@ -131,7 +112,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await setDoc(doc(db, 'users', userCredential.user.uid), newProfile);
         setUser(newProfile);
       } else {
-        // Mock Register
         const uid = 'mock-uid-' + Math.random().toString(36).substr(2, 9);
         const newProfile: UserProfile = {
           uid,
@@ -142,7 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           emergencyContact: '',
         };
 
-        const storedUsersStr = await AsyncStorage.getItem('sehatsathi_mock_registered_users');
+        const storedUsersStr = await AsyncStorage.getItem(MOCK_USERS_KEY);
         const registeredUsers = storedUsersStr ? JSON.parse(storedUsersStr) : {};
         const userKey = email.toLowerCase().trim();
 
@@ -151,8 +131,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         registeredUsers[userKey] = { password, profile: newProfile };
-        await AsyncStorage.setItem('sehatsathi_mock_registered_users', JSON.stringify(registeredUsers));
-        await AsyncStorage.setItem('sehatsathi_mock_user', JSON.stringify(newProfile));
+        await AsyncStorage.setItem(MOCK_USERS_KEY, JSON.stringify(registeredUsers));
+        await AsyncStorage.setItem(MOCK_USER_KEY, JSON.stringify(newProfile));
         setUser(newProfile);
       }
     } finally {
@@ -160,14 +140,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Logout Flow
   const logout = async () => {
     setLoading(true);
     try {
       if (!isMockFirebase && auth) {
         await signOut(auth);
       } else {
-        await AsyncStorage.removeItem('sehatsathi_mock_user');
+        await AsyncStorage.removeItem(MOCK_USER_KEY);
         setUser(null);
       }
     } finally {
@@ -175,7 +154,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Update Profile Details
   const updateProfile = async (updates: Partial<UserProfile>) => {
     if (!user) return;
     setLoading(true);
@@ -183,19 +161,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const updatedUser = { ...user, ...updates };
       if (!isMockFirebase && db) {
         const userRef = doc(db, 'users', user.uid);
-        await updateDoc(userRef, updates as any);
+        await updateDoc(userRef, updates);
       } else {
-        // Mock Update Profile
-        await AsyncStorage.setItem('sehatsathi_mock_user', JSON.stringify(updatedUser));
+        await AsyncStorage.setItem(MOCK_USER_KEY, JSON.stringify(updatedUser));
         
-        // Also update in registered user list to sync password logins
-        const storedUsersStr = await AsyncStorage.getItem('sehatsathi_mock_registered_users');
+        const storedUsersStr = await AsyncStorage.getItem(MOCK_USERS_KEY);
         if (storedUsersStr) {
           const registeredUsers = JSON.parse(storedUsersStr);
           const userKey = user.email.toLowerCase().trim();
           if (registeredUsers[userKey]) {
             registeredUsers[userKey].profile = updatedUser;
-            await AsyncStorage.setItem('sehatsathi_mock_registered_users', JSON.stringify(registeredUsers));
+            await AsyncStorage.setItem(MOCK_USERS_KEY, JSON.stringify(registeredUsers));
           }
         }
       }

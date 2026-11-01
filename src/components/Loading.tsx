@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, Text, ActivityIndicator, Animated } from 'react-native';
 import { Activity } from 'lucide-react-native';
 
@@ -11,7 +11,7 @@ export const Loading: React.FC<LoadingProps> = ({
   message = 'Loading...',
   fullScreen = true,
 }) => {
-  const pulseValue = new Animated.Value(1);
+  const pulseValue = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const startPulse = () => {

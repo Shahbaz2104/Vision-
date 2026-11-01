@@ -13,6 +13,7 @@ import { ScannerScreen } from '../screens/ScannerScreen';
 import { ReminderScreen } from '../screens/ReminderScreen';
 import { EmergencyScreen } from '../screens/EmergencyScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 
 export type AuthStackParamList = {
   Splash: undefined;
@@ -27,6 +28,7 @@ export type AppStackParamList = {
   Reminder: undefined;
   Emergency: undefined;
   Profile: undefined;
+  Settings: undefined;
 };
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -50,6 +52,7 @@ const MainAppNavigator = () => (
     <AppStack.Screen name="Reminder" component={ReminderScreen} />
     <AppStack.Screen name="Emergency" component={EmergencyScreen} />
     <AppStack.Screen name="Profile" component={ProfileScreen} />
+    <AppStack.Screen name="Settings" component={SettingsScreen} />
   </AppStack.Navigator>
 );
 

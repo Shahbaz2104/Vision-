@@ -1,52 +1,47 @@
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const isExpoGo = Constants.appOwnership === 'expo';
+const PUSH_TOKEN_KEY = 'sehatsathi_push_token';
 
-type NotificationsModule = typeof import('expo-notifications');
-let notificationsModule: NotificationsModule | null = null;
-let handlerConfigured = false;
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
-async function getNotifications(): Promise<NotificationsModule | null> {
-  if (Platform.OS === 'web' || isExpoGo) {
-    return null;
+async function setupAndroidChannel() {
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('medicine-reminders', {
+      name: 'Medicine Reminders',
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#22c55e',
+    });
+    await Notifications.setNotificationChannelAsync('emergency-alerts', {
+      name: 'Emergency Alerts',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 500, 300, 500],
+      lightColor: '#ef4444',
+    });
+    await Notifications.setNotificationChannelAsync('general', {
+      name: 'General Notifications',
+      importance: Notifications.AndroidImportance.DEFAULT,
+      vibrationPattern: [0, 200],
+      lightColor: '#0ea5e9',
+    });
   }
-
-  if (!notificationsModule) {
-    notificationsModule = await import('expo-notifications');
-
-    if (!handlerConfigured) {
-      try {
-        notificationsModule.setNotificationHandler({
-          handleNotification: async () => ({
-            shouldShowAlert: true,
-            shouldPlaySound: true,
-            shouldSetBadge: false,
-            shouldShowBanner: true,
-            shouldShowList: true,
-          }),
-        });
-        handlerConfigured = true;
-      } catch (error) {
-        console.warn('Notifications handler could not be set up:', error);
-      }
-    }
-  }
-
-  return notificationsModule;
 }
 
-/**
- * Requests push/local notification permissions from the user.
- * Returns true if granted.
- */
 export const requestNotificationPermissions = async (): Promise<boolean> => {
-  if (Platform.OS === 'web' || isExpoGo) return false;
+  if (Platform.OS === 'web') return false;
 
   try {
-    const Notifications = await getNotifications();
-    if (!Notifications) return false;
-
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
@@ -55,13 +50,8 @@ export const requestNotificationPermissions = async (): Promise<boolean> => {
       finalStatus = status;
     }
 
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'default',
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#22c55e',
-      });
+    if (finalStatus === 'granted') {
+      await setupAndroidChannel();
     }
 
     return finalStatus === 'granted';
@@ -71,75 +61,134 @@ export const requestNotificationPermissions = async (): Promise<boolean> => {
   }
 };
 
-/**
- * Schedules a daily notification reminder for a specific medicine at a given time.
- */
+export const registerForPushNotifications = async (): Promise<string | null> => {
+  if (Platform.OS === 'web') return null;
+
+  try {
+    const granted = await requestNotificationPermissions();
+    if (!granted) return null;
+
+    if (!Device.isDevice) {
+      console.log('Push tokens require a physical device');
+      return null;
+    }
+
+    const tokenData = await Notifications.getExpoPushTokenAsync();
+    const token = tokenData.data;
+
+    await AsyncStorage.setItem(PUSH_TOKEN_KEY, token);
+    return token;
+  } catch (error) {
+    console.warn('Failed to register for push notifications:', error);
+    return null;
+  }
+};
+
+export const getStoredPushToken = async (): Promise<string | null> => {
+  try {
+    return await AsyncStorage.getItem(PUSH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+
 export const scheduleMedicineReminder = async (
   id: string,
   name: string,
   dosage: string,
   time: string
 ): Promise<string | null> => {
-  if (Platform.OS === 'web' || isExpoGo) return `mock-notification-id-${id}`;
+  if (Platform.OS === 'web') return null;
 
   try {
-    const Notifications = await getNotifications();
-    if (!Notifications) return `mock-notification-id-${id}`;
-
-    const hasPermission = await requestNotificationPermissions();
-    if (!hasPermission) {
-      console.log('Notification permission not granted. Medicine added to list but reminder alert is disabled.');
-      return `no-permission-${id}`;
-    }
+    const granted = await requestNotificationPermissions();
+    if (!granted) return null;
 
     const [hourStr, minuteStr] = time.split(':');
     const hour = parseInt(hourStr, 10);
     const minute = parseInt(minuteStr, 10);
 
     if (isNaN(hour) || isNaN(minute)) {
-      throw new Error(`Invalid time format received: ${time}`);
+      throw new Error(`Invalid time format: ${time}`);
     }
-
-    const trigger = {
-      hour,
-      minute,
-      repeats: true,
-    } as any;
 
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: `SehatSathi Reminder: ${name} 💊`,
-        body: `Time to take your dosage of ${dosage}. Stay healthy!`,
+        title: `💊 ${name}`,
+        body: `Time to take ${dosage}`,
         sound: true,
         priority: Notifications.AndroidNotificationPriority.HIGH,
+        data: { medicineId: id, type: 'medicine' },
+        categoryIdentifier: 'medicine-reminders',
       },
-      trigger,
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DAILY,
+        hour,
+        minute,
+      },
     });
 
-    console.log(`Successfully scheduled notification ID: ${notificationId} for ${name} at ${time}`);
     return notificationId;
   } catch (error) {
     console.warn(`Failed to schedule notification for ${name}:`, error);
-    return `error-fallback-${id}`;
+    return null;
   }
 };
 
-/**
- * Cancels a scheduled notification reminder.
- */
 export const cancelMedicineReminder = async (notificationId: string): Promise<void> => {
-  if (Platform.OS === 'web' || isExpoGo) return;
-  if (!notificationId || notificationId.startsWith('mock') || notificationId.startsWith('no-permission') || notificationId.startsWith('error')) {
-    return;
-  }
+  if (Platform.OS === 'web' || !notificationId) return;
 
   try {
-    const Notifications = await getNotifications();
-    if (!Notifications) return;
-
     await Notifications.cancelScheduledNotificationAsync(notificationId);
-    console.log(`Cancelled scheduled notification ID: ${notificationId}`);
   } catch (error) {
-    console.warn(`Failed to cancel notification ID ${notificationId}:`, error);
+    console.warn(`Failed to cancel notification ${notificationId}:`, error);
   }
 };
+
+export const cancelAllReminders = async (): Promise<void> => {
+  if (Platform.OS === 'web') return;
+
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  } catch (error) {
+    console.warn('Failed to cancel all notifications:', error);
+  }
+};
+
+export const sendTestNotification = async (): Promise<void> => {
+  if (Platform.OS === 'web') return;
+
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: '🔔 Test Notification',
+        body: 'Your medicine reminders are working!',
+        sound: true,
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: 2,
+      },
+    });
+  } catch (error) {
+    console.warn('Failed to send test notification:', error);
+  }
+};
+
+export const addNotificationResponseListener = (
+  handler: (response: Notifications.NotificationResponse) => void
+): Notifications.EventSubscription => {
+  return Notifications.addNotificationResponseReceivedListener(handler);
+};
+
+export const addNotificationReceivedListener = (
+  handler: (notification: Notifications.Notification) => void
+): Notifications.EventSubscription => {
+  return Notifications.addNotificationReceivedListener(handler);
+};
+
+export const getLastNotificationResponse = async () => {
+  return Notifications.getLastNotificationResponseAsync();
+};
+
+export { Notifications };

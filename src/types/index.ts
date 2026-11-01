@@ -13,6 +13,7 @@ export interface Medicine {
   dosage: string;
   time: string; // Format: "HH:MM"
   active: boolean;
+  notificationId?: string; // expo-notifications scheduled notification ID
 }
 
 export interface ChatMessage {
